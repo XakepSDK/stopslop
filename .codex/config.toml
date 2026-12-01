@@ -1,0 +1,11 @@
+# Codex reads project config only in trusted projects. See AGENTS.md.
+approval_policy = "never"
+sandbox_mode = "read-only"
+web_search = "disabled"
+
+[features]
+shell_tool = false
+unified_exec = false
+multi_agent = false
+apps = false
+hooks = false

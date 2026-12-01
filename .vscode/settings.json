@@ -1,0 +1,13 @@
+{
+  "chat.agent.enabled": false,
+  "chat.disableAIFeatures": true,
+  "github.copilot.enable": { "*": false },
+  "github.copilot.nextEditSuggestions.enabled": false,
+  "chat.tools.global.autoApprove": false,
+  "chat.tools.terminal.autoApprove": { "/.*/": false },
+  "chat.tools.edits.autoApprove": { "**/*": false },
+  "chat.mcp.access": "none",
+  "chat.mcp.discovery.enabled": false,
+  "roo-cline.allowedCommands": [],
+  "roo-cline.deniedCommands": ["*"]
+}

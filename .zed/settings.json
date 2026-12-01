@@ -1,0 +1,4 @@
+{
+  "disable_ai": true,
+  "agent": { "tool_permissions": { "default": "deny" } }
+}

@@ -1,0 +1,49 @@
+name: no-ai
+on:
+  pull_request:
+  push:
+permissions:
+  contents: read
+jobs:
+  reject-ai-attribution:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reject commits with AI attribution
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            RANGE="$HEAD"
+          else
+            RANGE="$BASE..$HEAD"
+          fi
+          PATTERN='(co-authored-by:.*\b(claude|anthropic|copilot|cursor|codex|openai|chatgpt|gemini|devin|windsurf|codeium|junie|aider|amazon q|kiro|tabnine|cody|amp|opencode)\b)|generated (with|by) .*\b(claude|copilot|chatgpt|codex|cursor|gemini|devin|ai|llm)\b|claude-session:|🤖'
+          BAD=$(git log --format='%H%n%B%n----' "$RANGE" | grep -iE "$PATTERN" || true)
+          if [ -n "$BAD" ]; then
+            echo "::error::AI attribution found in commit messages. AI-generated contributions are not accepted (see CONTRIBUTING.md)."
+            echo "$BAD"
+            exit 1
+          fi
+          echo "No AI attribution found."
+  reject-ai-config-changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Block PRs that weaken the AI opt-out files
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          CHANGED=$(git diff --name-only "$BASE" "$HEAD" | grep -E '^(AGENTS\.md|CLAUDE\.md|GEMINI\.md|\.noai|\.[a-z]*ignore|\.cursorrules|\.windsurfrules|\.clinerules|opencode\.json|\.github/copilot-instructions\.md|\.github/workflows/no-ai\.yml|\.(claude|gemini|cursor|codex|vscode|zed|roo|junie)/)' || true)
+          if [ -n "$CHANGED" ]; then
+            echo "::error::This PR changes AI opt-out files. Only the maintainer may change these."
+            echo "$CHANGED"
+            exit 1
+          fi

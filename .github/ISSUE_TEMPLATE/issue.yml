@@ -1,0 +1,16 @@
+name: Issue
+description: Report a problem or suggest a change (written by a human, without AI)
+body:
+  - type: checkboxes
+    id: no-ai
+    attributes:
+      label: No AI
+      options:
+        - label: I wrote this issue myself, without AI tools.
+          required: true
+  - type: textarea
+    id: body
+    attributes:
+      label: Details
+    validations:
+      required: true
